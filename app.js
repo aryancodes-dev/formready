@@ -945,7 +945,7 @@ renderHistory(); renderPresets(); renderPresetChips();
 
 
 
-// Inline <script> #4 of 4 — original order 4 (16834 bytes; Theme persistence, hero upload, settings sheet, help, init (service-worker data URI extracted to assets/sw.js))
+// Inline <script> #4 of 4 — original order 4 (16834 bytes; Theme persistence, hero upload, settings sheet, help, init (service worker at root sw.js))
 
 "use strict";
 
@@ -1114,14 +1114,13 @@ document.querySelectorAll(".msg").forEach(function(m){
   }).observe(m, {attributes:true, attributeFilter:["class"]});
 });
 /* PWA: installable manifest + service worker (offline shell). Everything, including the
-   bundled PDF libraries, is same-origin and cached by the root service worker where the
-   host serves it, so the tools work offline once cached. */
+   bundled PDF libraries, is same-origin and cached by the root service worker,
+   so the tools work offline once cached. */
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
-    /* This host serves only index.html and assets/, so the worker lives in assets/.
-       It registers and caches the shell + libraries; its scope is the assets folder,
-       so offline control of the page itself depends on the host allowing a root worker. */
-    navigator.serviceWorker.register("assets/sw.js").catch(function(){ /* offline support unavailable; app still works online */ });
+    /* The worker lives at the app root (sw.js), so its scope is the whole app
+       and it can control index.html — a worker under assets/ could not. */
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* offline support unavailable; app still works online */ });
   });
 }
 var deferredInstall = null;

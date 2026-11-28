@@ -1,1 +1,31 @@
-{"background_color":"#F7F9FC","description":"Make your photo, signature or PDF pass the form's requirements — in your browser only. Upload. Set requirements. Download.","display":"standalone","icons":[{"purpose":"any","sizes":"512x512","src":"icon.webp","type":"image/webp"},{"purpose":"maskable","sizes":"512x512","src":"icon.webp","type":"image/webp"}],"name":"FormReady","orientation":"portrait-primary","scope":"../","short_name":"FormReady","start_url":"../index.html","theme_color":"#2764F5"}
+{
+  "background_color": "#F7F9FC",
+  "description": "Make your photo, signature or PDF pass the form's requirements \u2014 in your browser only. Upload. Set requirements. Download.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "name": "FormReady",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "short_name": "FormReady",
+  "start_url": "index.html",
+  "theme_color": "#2764F5"
+}

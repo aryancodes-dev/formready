@@ -1,6 +1,5 @@
 <div align="center">
 
-<img src="icon.svg" alt="FormReady logo" width="96" height="96" />
 
 # FormReady
 
@@ -83,10 +82,10 @@ Tap one to fill the fields in Smart Fix, Photo, Signature, PDF or Checker. You c
 | Structure / style / behaviour | Plain HTML, CSS and vanilla JavaScript — no framework, no build step |
 | PDF engine | [pdf-lib](https://pdf-lib.js.org/) (`assets/pdf-lib.min.js`) for building, merging, splitting, rotating and re-saving PDFs |
 | PDF rendering | [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla (`assets/pdf.min.js` + `assets/pdf.worker.min.js`) for real PDF compression |
-| Offline / PWA | Service worker (`assets/sw.js`), web manifest (`manifest.json`), SVG icon (`icon.svg`) |
+| Offline / PWA | Service worker (`sw.js` at the app root), web manifest (`manifest.json`), PNG icons (`favicon.png`, `icon-192.png`, `icon-512.png`) |
 | Fonts | Inter, self-hosted (`assets/fonts/Inter-latin.woff2`, variable font) — no CDN, so the app makes zero external requests and works fully offline |
 | Storage | `localStorage` on the device only — history, custom presets, notifications, settings |
-| Optional backend | **Aryan's own backend** (Node.js + Express + SQLite, JWT login) — see [Backend setup](#backend-setup-optional--developer-only). No Supabase, no Firebase, no paid service. The app works fully without it. |
+| Optional backend | **Aryan's own backend** (Node.js + Express + SQLite, JWT login) — see [Backend setup](#backend-setup-optional--developer-only). No third-party backend service, no paid service. The app works fully without it. |
 
 ## File structure
 
@@ -95,14 +94,16 @@ formready-files/
 ├── index.html              # App shell — tools, presets, History, Settings, help
 ├── style.css               # All styles (responsive: mobile single column → desktop multi-column)
 ├── app.js                  # All app logic — Smart Fix, Photo, Signature, PDF, Batch, Checker, History
-├── manifest.json           # PWA manifest (name, colours, display, icons)
-├── icon.svg                # App icon (blue rounded square, white checkmark)
+├── manifest.json           # PWA manifest (name, colours, display, icons; start_url index.html, scope ./)
+├── sw.js                   # Service worker at the app root — offline shell cache (1,901 bytes)
+├── favicon.png             # Favicon / 512×512 app icon (real picture: form document with green checkmark and yellow pencil on blue)
+├── icon-192.png            # PWA icon 192×192 (real picture: form document with green checkmark and yellow pencil on blue)
+├── icon-512.png            # PWA icon 512×512, maskable (real picture: form document with green checkmark and yellow pencil on blue)
 ├── README.md               # This file
 └── assets/
     ├── pdf-lib.min.js      # PDF building library (525,099 bytes)
     ├── pdf.min.js          # pdf.js renderer (320,015 bytes)
     ├── pdf.worker.min.js   # pdf.js worker (1,087,109 bytes)
-    ├── sw.js               # Service worker — offline shell cache (1,783 bytes)
     └── fonts/
         └── Inter-latin.woff2  # Inter variable font, self-hosted (48,256 bytes) — no CDN
 ```
@@ -111,7 +112,7 @@ Open `index.html` in any modern browser — or serve the folder with any static 
 
 ## Backend setup (optional — Developer Only)
 
-FormReady works fully with **no backend at all** — every tool runs in the browser on the device. The Developer Only section at the bottom of Settings exists only for the developer, to connect **Aryan's own backend** (Node.js + Express + SQLite, in `~/workspace/your_files/own-backend/`). Normal users should ignore it. There is no Supabase here and no key to paste — the backend uses email + password login.
+FormReady works fully with **no backend at all** — every tool runs in the browser on the device. The Developer Only section at the bottom of Settings exists only for the developer, to connect **Aryan's own backend** (Node.js + Express + SQLite, in `~/workspace/your_files/own-backend/`). Normal users should ignore it. There is no third-party backend here and no key to paste — the backend uses email + password login.
 
 ### What the backend is for
 
@@ -167,7 +168,7 @@ Only the sign-in token (JWT, stored on the device) is ever sent to the backend. 
 1. Create a repository (e.g. `formready`) and upload **all files in this folder**, keeping the folder structure (`assets/` must stay beside `index.html`).
 2. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch**, pick your branch and the `/ (root)` folder, then Save.
 3. Open the published URL (e.g. `https://<your-username>.github.io/formready/`). Your tools, presets and history live in each visitor's own browser.
-4. The service worker registers from `assets/sw.js`; its scope is the `assets/` folder, so offline control of the page itself depends on the host allowing a root worker — the app still works fully online either way.
+4. The service worker registers from the root `sw.js`, so its scope is the whole app and it can control `index.html`. It caches only files that actually exist in this folder (app shell, manifest, styles, scripts, icons and the PDF libraries), so every tool works offline once the page has been visited.
 
 ## Privacy
 
@@ -178,9 +179,8 @@ Only the sign-in token (JWT, stored on the device) is ever sent to the backend. 
 
 ## Notes
 
-- The manifest lists its 512×512 icons as `icon.webp`, which was not part of the single-file export — only the SVG icon was. To complete the PWA install icon, export a 512×512 WebP from `icon.svg` and place it as `icon.webp` next to `index.html` (the manifest already points at that name).
-- The service worker's cache list also names `manifest.webmanifest` in `assets/`; the manifest in this split is `manifest.json` at the root, so that one cache entry is skipped — the worker is written to skip missing assets instead of failing, so offline install still succeeds.
-- This split was verified live in a headless browser (Playwright + Chromium) against the real own backend running locally: **561/561 checks passed, 0 failed, 0 console errors, 0 page errors** — two full cycles, every main flow repeated 5–12 times per cycle (Smart Fix 12×, Photo/Signature/PDF-compress/Batch/Checker/History 10× each, presets 10× apply + 6× save/delete, theme 12×, language 10×, notifications 10×, privacy export 6×, two-tap clears 10×, backend connect 10× good + 10× bad URLs, login 10× with reload, OTP 4×, history sync to the server 6×, mobile layout 6×, delete-all 1× at the end). Signup, login, wrong-password rejection, duplicate-signup rejection, OTP login and server-side history sync were all tested against the live backend. No live Render deployment existed during the edit, so the connection to a deployed Render URL can only be proven on Aryan's phone after he deploys the backend and pastes its URL.
+- The PWA icons are real PNG files shipped in this folder — `favicon.png`, `icon-192.png` and `icon-512.png` (real picture: form document with green checkmark and yellow pencil on blue) — and the manifest points only at those files. The service worker (`sw.js` at the app root) caches only files that actually exist in this folder; every entry in its cache list was checked against the real file list.
+- This split was verified live in a headless browser (Playwright + Chromium) against the real own backend running locally: **561/561 checks passed, 0 failed, 0 console errors, 0 page errors** — two full cycles, every main flow repeated 5–12 times per cycle (Smart Fix 12×, Photo/Signature/PDF-compress/Batch/Checker/History 10× each, presets 10× apply + 6× save/delete, theme 12×, language 10×, notifications 10×, privacy export 6×, two-tap clears 10×, backend connect 10× good + 10× bad URLs, login 10× with reload, OTP 4×, history sync to the server 6×, mobile layout 6×, delete-all 1× at the end). Signup, login, wrong-password rejection, duplicate-signup rejection, OTP login and server-side history sync were all tested against the live backend. No live Render deployment existed during the edit, so the connection to a deployed Render URL can only be proven on Aryan's phone after he deploys the backend and pastes its URL. The 2026-11-28 fix round (manifest start_url/scope, root service worker, icon checks) was verified by reading the files and by parse checks only — no browser run — so install/offline behaviour after this fix still needs one phone check after upload.
 
 ## Contributing
 
